@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📚 JavaLibrary</title>
+<style>
+  :root{--bg:#1e1e2e;--surface:#313244;--accent:#89b4fa;--green:#a6e3a1;--red:#f38ba8;--yellow:#f9e2af;--text:#cdd6f4;--muted:#7f849c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+  nav{background:var(--surface);padding:12px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  nav span{font-weight:700;color:var(--accent);margin-right:auto}
+  button{background:var(--accent);color:#1e1e2e;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px}
+  button.danger{background:var(--red)}
+  button.success{background:var(--green)}
+  button.muted{background:var(--muted)}
+  input,select,textarea{background:var(--surface);border:1px solid var(--accent);color:var(--text);padding:8px 10px;border-radius:6px;font-size:13px;width:100%}
+  .card{background:var(--surface);border-radius:10px;padding:20px;margin:16px}
+  h2{color:var(--accent);margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:var(--bg);color:var(--muted);padding:8px;text-align:left}
+  td{padding:8px;border-bottom:1px solid #313244}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .msg{padding:10px;border-radius:6px;margin-top:10px;display:none}
+  .msg.ok{background:#1c4a1e;color:var(--green);display:block}
+  .msg.err{background:#4a1c1c;color:var(--red);display:block}
+  #loginScreen{max-width:360px;margin:80px auto}
+  .tag{background:var(--bg);color:var(--accent);padding:2px 8px;border-radius:20px;font-size:11px}
+</style>
+</head>
+<body>
+
+<!-- ═══════ LOGIN ═══════ -->
+<div id="loginScreen" class="card">
+  <h2>📚 JavaLibrary</h2>
+  <p style="color:var(--muted);margin-bottom:14px">Sign in to continue</p>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <input id="lusr" placeholder="Username">
+    <input id="lpwd" type="password" placeholder="Password">
+    <button onclick="doLogin()">Login</button>
+    <button class="muted" onclick="showReg()">Register</button>
+    <p style="font-size:11px;color:var(--muted)">Admin: admin/admin123 &nbsp;|&nbsp; User: alice/alice123</p>
+    <div id="lmsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- ═══════ REGISTER ═══════ -->
+<div id="regScreen" class="card" style="max-width:360px;margin:80px auto;display:none">
+  <h2>Register</h2>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <input id="rusr" placeholder="Username">
+    <input id="rpwd" type="password" placeholder="Password">
+    <button onclick="doRegister()">Register</button>
+    <button class="muted" onclick="show('loginScreen')">← Back</button>
+    <div id="rmsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- ═══════ APP ═══════ -->
+<div id="app" style="display:none">
+  <nav>
+    <span>📚 JavaLibrary</span>
+    <button onclick="loadBooks()" class="muted">📖 Books</button>
+    <button onclick="loadMyIssues()" class="muted">🗂 My Issues</button>
+    <button id="adminBtn" onclick="loadAdminPanel()" class="muted" style="display:none">⚙ Admin</button>
+    <button onclick="showContact()" class="muted">✉ Contact</button>
+    <button class="danger" onclick="logout()">Logout</button>
+  </nav>
+
+  <!-- BOOKS -->
+  <div id="booksPanel" class="card">
+    <h2>📖 Book Catalogue</h2>
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <input id="searchQ" placeholder="Search title / author…" style="flex:1">
+      <select id="searchCat" style="width:auto">
+        <option value="">All Categories</option>
+        <option>Programming</option><option>Fiction</option><option>History</option>
+      </select>
+      <button onclick="loadBooks()">Search</button>
+    </div>
+    <div id="bookTable"></div>
+  </div>
+
+  <!-- MY ISSUES -->
+  <div id="myIssuesPanel" class="card" style="display:none">
+    <h2>🗂 My Issued Books</h2>
+    <div id="myIssueTable"></div>
+  </div>
+
+  <!-- CONTACT -->
+  <div id="contactPanel" class="card" style="display:none;max-width:500px">
+    <h2>✉ Contact / Query</h2>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <input id="cname" placeholder="Your Name">
+      <input id="cemail" placeholder="Your Email">
+      <textarea id="cmsg" rows="4" placeholder="Your message…"></textarea>
+      <button onclick="submitQuery()">Send</button>
+      <div id="cmsgRes" class="msg"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="adminPanel" class="card" style="display:none">
+    <h2>⚙ Admin Panel</h2>
+    <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+      <button onclick="adminTab('addBook')">+ Add Book</button>
+      <button class="muted" onclick="adminTab('allIssues')">All Issues</button>
+      <button class="muted" onclick="adminTab('allBookings')">Bookings</button>
+      <button class="muted" onclick="adminTab('contacts')">Queries</button>
+    </div>
+
+    <!-- Add Book -->
+    <div id="addBook">
+      <div class="grid2" style="gap:10px">
+        <input id="aTitle"  placeholder="Title">
+        <input id="aAuthor" placeholder="Author">
+        <input id="aIsbn"   placeholder="ISBN">
+        <input id="aCat"    placeholder="Category">
+        <input id="aQty"    placeholder="Quantity" type="number" value="1">
+      </div>
+      <button style="margin-top:10px" onclick="addBook()">Add Book</button>
+      <div id="addMsg" class="msg"></div>
+    </div>
+
+    <div id="allIssues" style="display:none">
+      <div id="allIssueTable"></div>
+    </div>
+    <div id="allBookings" style="display:none">
+      <div id="allBookingTable"></div>
+    </div>
+    <div id="contacts" style="display:none">
+      <div id="contactTable"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentUser = null;
+
+function show(id){['loginScreen','regScreen','app'].forEach(s=>document.getElementById(s).style.display='none');document.getElementById(id).style.display='block'}
+function showReg(){show('regScreen')}
+function logout(){currentUser=null;show('loginScreen')}
+function msg(id,txt,ok){const el=document.getElementById(id);el.textContent=txt;el.className='msg '+(ok?'ok':'err')}
+
+async function api(path,method='GET',body=null){
+  const r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):null});
+  return r.json();
+}
+
+async function doLogin(){
+  const u=document.getElementById('lusr').value,p=document.getElementById('lpwd').value;
+  const r=await api('/auth/login','POST',{username:u,password:p});
+  if(r.error){msg('lmsg',r.error,false);return;}
+  currentUser=r;
+  show('app');
+  if(currentUser.role==='ADMIN') document.getElementById('adminBtn').style.display='';
+  loadBooks();
+}
+
+async function doRegister(){
+  const r=await api('/auth/register','POST',{username:document.getElementById('rusr').value,password:document.getElementById('rpwd').value});
+  msg('rmsg',r.message||r.error,!r.error);
+}
+
+function hideAllPanels(){['booksPanel','myIssuesPanel','contactPanel','adminPanel'].forEach(id=>document.getElementById(id).style.display='none')}
+
+async function loadBooks(){
+  hideAllPanels();document.getElementById('booksPanel').style.display='';
+  const q=document.getElementById('searchQ').value,cat=document.getElementById('searchCat').value;
+  const books=await api('/books?q='+encodeURIComponent(q)+'&category='+encodeURIComponent(cat));
+  let html='<table><tr><th>Title</th><th>Author</th><th>ISBN</th><th>Category</th><th>Available</th><th>Action</th></tr>';
+  books.forEach(b=>{
+    const avail=b.AVAILABLE||b.available||0;
+    html+=`<tr><td>${b.TITLE||b.title}</td><td>${b.AUTHOR||b.author}</td><td>${b.ISBN||b.isbn}</td>
+      <td><span class="tag">${b.CATEGORY||b.category}</span></td>
+      <td style="color:${avail>0?'var(--green)':'var(--red)'}">${avail}</td>
+      <td>
+        ${avail>0?`<button onclick="issueBook(${b.ID||b.id})">Issue</button>`:`<button class="muted" onclick="bookAdvance(${b.ID||b.id})">Reserve</button>`}
+        ${currentUser&&currentUser.role==='ADMIN'?`<button class="danger" style="margin-left:4px" onclick="deleteBook(${b.ID||b.id})">Del</button>`:''}
+      </td></tr>`;
+  });
+  html+='</table>';
+  document.getElementById('bookTable').innerHTML=html;
+}
+
+async function issueBook(bookId){
+  const r=await api('/issues/issue','POST',{bookId,userId:currentUser.id});
+  alert(r.message||r.error);
+  loadBooks();
+}
+
+async function bookAdvance(bookId){
+  const r=await api('/bookings','POST',{bookId,userId:currentUser.id});
+  alert(r.message||r.error);
+}
+
+async function deleteBook(id){
+  if(!confirm('Delete this book?'))return;
+  await api('/books/'+id,'DELETE');
+  loadBooks();
+}
+
+async function loadMyIssues(){
+  hideAllPanels();document.getElementById('myIssuesPanel').style.display='';
+  const issues=await api('/issues/user/'+currentUser.id);
+  let html='<table><tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Fine</th><th>Action</th></tr>';
+  issues.forEach(i=>{
+    const returned=i.RETURN_DATE||i.return_date;
+    const fine=i.FINE||i.fine||0;
+    html+=`<tr><td>${i.TITLE||i.title}</td><td>${(i.ISSUE_DATE||i.issue_date||'').substring(0,10)}</td>
+      <td>${(i.DUE_DATE||i.due_date||'').substring(0,10)}</td>
+      <td>${returned?(returned+'').substring(0,10):'—'}</td>
+      <td style="color:${fine>0?'var(--red)':'var(--green)'}">₹${fine}</td>
+      <td>${!returned?`<button class="success" onclick="returnBook(${i.ID||i.id})">Return</button>`:'✓'}</td>
+    </tr>`;
+  });
+  document.getElementById('myIssueTable').innerHTML=html+'</table>';
+}
+
+async function returnBook(issueId){
+  const r=await api('/issues/return','POST',{issueId});
+  alert(r.message+(r.fine>0?' Fine: ₹'+r.fine:''));
+  loadMyIssues();
+}
+
+function showContact(){hideAllPanels();document.getElementById('contactPanel').style.display='';}
+
+async function submitQuery(){
+  const r=await api('/queries','POST',{
+    name:document.getElementById('cname').value,
+    email:document.getElementById('cemail').value,
+    message:document.getElementById('cmsg').value
+  });
+  msg('cmsgRes',r.message||r.error,!r.error);
+}
+
+async function loadAdminPanel(){
+  hideAllPanels();document.getElementById('adminPanel').style.display='';
+  adminTab('addBook');
+}
+
+function adminTab(tab){
+  ['addBook','allIssues','allBookings','contacts'].forEach(t=>document.getElementById(t).style.display='none');
+  document.getElementById(tab).style.display='';
+  if(tab==='allIssues') loadAllIssues();
+  if(tab==='allBookings') loadAllBookings();
+  if(tab==='contacts') loadContacts();
+}
+
+async function addBook(){
+  const r=await api('/books','POST',{
+    title:document.getElementById('aTitle').value,author:document.getElementById('aAuthor').value,
+    isbn:document.getElementById('aIsbn').value,category:document.getElementById('aCat').value,
+    quantity:parseInt(document.getElementById('aQty').value)||1
+  });
+  msg('addMsg',r.message||r.error,!r.error);
+}
+
+async function loadAllIssues(){
+  const issues=await api('/issues');
+  let html='<table><tr><th>User</th><th>Book</th><th>Due</th><th>Fine</th><th>Action</th></tr>';
+  issues.forEach(i=>{
+    const fine=i.FINE||i.fine||0;
+    html+=`<tr><td>${i.USERNAME||i.username}</td><td>${i.TITLE||i.title}</td>
+      <td>${(i.DUE_DATE||i.due_date||'').substring(0,10)}</td>
+      <td style="color:${fine>0?'var(--red)':'var(--green)'}">₹${fine}</td>
+      <td>${fine>0?`<button onclick="payFine(${i.ID||i.id})">Clear Fine</button>`:'—'}</td></tr>`;
+  });
+  document.getElementById('allIssueTable').innerHTML=html+'</table>';
+}
+
+async function payFine(id){await api('/fines/pay/'+id,'POST');loadAllIssues();}
+
+async function loadAllBookings(){
+  const b=await api('/bookings');
+  let html='<table><tr><th>User</th><th>Book</th><th>Booked On</th></tr>';
+  b.forEach(r=>html+=`<tr><td>${r.USERNAME||r.username}</td><td>${r.TITLE||r.title}</td><td>${(r.BOOKED_ON||r.booked_on||'').substring(0,10)}</td></tr>`);
+  document.getElementById('allBookingTable').innerHTML=html+'</table>';
+}
+
+async function loadContacts(){
+  const q=await api('/queries');
+  let html='<table><tr><th>Name</th><th>Email</th><th>Message</th><th>Date</th></tr>';
+  q.forEach(r=>html+=`<tr><td>${r.NAME||r.name}</td><td>${r.EMAIL||r.email}</td><td>${r.MESSAGE||r.message}</td><td>${(r.SUBMITTED||r.submitted||'').substring(0,10)}</td></tr>`);
+  document.getElementById('contactTable').innerHTML=html+'</table>';
+}
+</script>
+</body>
+</html>
